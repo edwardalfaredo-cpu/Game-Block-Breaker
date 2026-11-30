@@ -2,8 +2,12 @@
 #include <unistd.h>
 #include "logika.h"
 #include "item.h"
+#include "bola.h"        // Orang B: resetBola, updateBola, semuaBolaJatuh
+#include "tabrakan.h"    // Orang B: initBalok, cekTabrakan
+#include "tampilan.h"    // Orang A: gambarSemua
 
 // P4 (nested loop) + P6 (array 2D): isi semua balok
+// (versi lama Orang C, sekarang tidak dipakai; resetPermainan memakai initBalok)
 void isiBalok() {
     for (int i = 0; i < BARIS_BALOK; i++) {
         for (int j = 0; j < KOLOM_BALOK; j++) {
@@ -14,12 +18,13 @@ void isiBalok() {
 
 // Reset seluruh status permainan
 void resetPermainan() {
-    isiBalok();
+    initBalok();                 // DIGANTI: pakai initBalok() Orang B (ada balok item 2 dan 3)
     paddleX   = (C_LEBAR_LAYAR - C_LEBAR_PADDLE) / 2;
     skor      = 0;
     nyawa     = NYAWA_AWAL;
     waktuSisa = WAKTU_AWAL;
     resetItem();
+    resetBola();                 // DITAMBAH: taruh 1 bola di atas paddle
 }
 
 // P4 (nested loop): hitung balok yang masih ada
@@ -27,7 +32,7 @@ int hitungBalokSisa() {
     int sisa = 0;
     for (int i = 0; i < BARIS_BALOK; i++) {
         for (int j = 0; j < KOLOM_BALOK; j++) {
-            if (balok[i][j] == 1) {
+            if (balok[i][j] > 0) {      // DIPERBAIKI: sebelumnya == 1 (balok 2 dan 3 tidak terhitung)
                 sisa++;
             }
         }
@@ -55,7 +60,7 @@ void gerakPaddle(int tombol) {
     }
 }
 
-// Dipanggil teman (bola) saat bola mengenai balok [baris][kolom]
+// (Tidak dipakai lagi: tabrakan balok diurus hancurkanBalok() di tabrakan.cpp)
 void balokHancur(int baris, int kolom) {
     if (balok[baris][kolom] == 1) {
         balok[baris][kolom] = 0;
@@ -72,7 +77,7 @@ void balokHancur(int baris, int kolom) {
     }
 }
 
-// Dipanggil teman (bola) saat bola jatuh
+// Dipanggil saat semua bola jatuh
 void kurangiNyawa() {
     nyawa--;
 }
@@ -102,20 +107,30 @@ void jalankanGame() {
 
     nodelay(stdscr, TRUE);   // getch() tidak menunggu, agar loop terus berjalan
 
+    clear();                 // bersihkan sisa layar menu (cukup sekali)
+    refresh();
+
     while (!gameSelesai()) {
         tombol = getch();
         if (tombol == 'q') {
             break;
         }
 
-        gerakPaddle(tombol);
-        updateBola();
-        updateItem();
+        gerakPaddle(tombol);     // Orang C: geser paddle
+        updateBola();            // Orang B: gerakkan bola
+        cekTabrakan();           // Orang B: pantulan, tabrakan balok, item jatuh
+
+        // Kalau semua bola jatuh: nyawa berkurang, bola baru di atas paddle
+        if (semuaBolaJatuh()) {
+            kurangiNyawa();
+            if (nyawa > 0) {
+                resetBola();
+            }
+        }
+
         waktuSisa--;
 
-        clear();
-        gambarPermainan();
-        refresh();
+        gambarSemua();           // Orang A: gambar ulang layar (sudah refresh sendiri)
 
         usleep(C_DELAY_US);
     }
