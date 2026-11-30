@@ -1,7 +1,5 @@
 #include "data.h"
 
-// Definisi variabel bersama (nilai awal). Pemilik file: Orang C.
-
 int paddleX = 0;
 
 int  bolaX[JUMLAH_BOLA]      = {0, 0, 0};
