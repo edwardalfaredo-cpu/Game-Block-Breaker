@@ -1,15 +1,15 @@
 #include "tampilan.h"
 #include "data.h"
+#include "logika.h"
+#include "tabrakan.h"
+#include "highscore.h"
 
 // Dibuat oleh Orang A: pintu masuk program (menu utama)
+// Sudah disambungkan dengan Orang B (bola/tabrakan) dan Orang C (logika/high score)
 
 int main() {
     mulaiTampilan();
-
-    // ----- DATA CONTOH untuk tes tampilan High Score (HAPUS NANTI) -----
-    namaTop[0] = "Budi";  skorTop[0] = 250;
-    namaTop[1] = "Sari";  skorTop[1] = 180;
-    // --------------------------------------------------------------------
+    bacaHighScore();            // baca highscore.txt saat program mulai
 
     bool jalan = true;
     while (jalan) {
@@ -17,15 +17,28 @@ int main() {
 
         switch (pilih) {
             case MENU_MULAI:
-                // NANTI: ganti dengan fungsi game dari Orang C
-                // Sementara: tampilkan layar Game Over contoh
-                skor = 120;
-                tampilGameOver(true);
-                // TES SEMENTARA: ketik nama, lalu lihat di menu High Score
-                namaTop[2] = mintaNama();
-                skorTop[2] = skor;
+                resetPermainan();   // reset skor, nyawa, waktu, balok, bola
+                jalankanGame();     // game loop (sampai selesai atau tekan 'q')
+
+                // gameSelesai() false berarti pemain keluar dengan tombol 'q'
+                if (gameSelesai()) {
+                    if (blokHabis()) {
+                        tampilPesan("SELAMAT! Semua balok hancur!");
+                    } else {
+                        // nyawa > 0 berarti game berakhir karena waktu habis
+                        tampilGameOver(nyawa > 0);
+                    }
+
+                    // cek apakah skor masuk 5 besar
+                    bacaHighScore();
+                    if (skor > skorTop[JUMLAH_TOP - 1]) {
+                        string nama = mintaNama();
+                        tambahHighScore(nama, skor);
+                    }
+                }
                 break;
             case MENU_SKOR:
+                bacaHighScore();
                 tampilHighScore();
                 break;
             case MENU_CARA:
