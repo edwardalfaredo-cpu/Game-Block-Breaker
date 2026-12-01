@@ -1,5 +1,4 @@
-#include <ncurses.h>
-#include <unistd.h>
+#include <curses.h>
 #include "logika.h"
 #include "item.h"
 #include "bola.h"        // Orang B: resetBola, updateBola, semuaBolaJatuh
@@ -51,8 +50,8 @@ void gerakPaddle(int tombol) {
             break;
         case KEY_RIGHT:
             paddleX += 2;
-            if (paddleX > C_LEBAR_LAYAR - C_LEBAR_PADDLE) {
-                paddleX = C_LEBAR_LAYAR - C_LEBAR_PADDLE;
+            if (paddleX > LEBAR_ARENA - LEBAR_PADDLE) {
+                paddleX = LEBAR_ARENA - LEBAR_PADDLE;
             }
             break;
         default:
@@ -65,15 +64,6 @@ void balokHancur(int baris, int kolom) {
     if (balok[baris][kolom] == 1) {
         balok[baris][kolom] = 0;
         skor += 10;
-
-        // Sebagian balok menjatuhkan item (tanpa random, hanya P3)
-        if ((baris + kolom) % 4 == 0) {
-            int jenis = 2;                       // 2 = +Waktu
-            if (((baris + kolom) / 4) % 2 == 1) {
-                jenis = 3;                       // 3 = Multi-Ball
-            }
-            munculkanItem(kolom * C_LEBAR_BALOK + C_LEBAR_BALOK / 2, baris, jenis);
-        }
     }
 }
 
@@ -87,7 +77,7 @@ void tambahWaktu(int putaran) {
     waktuSisa += putaran;
 }
 
-// P3 (if): syarat game selesai
+// P3 (if): syarat game selesai (balok habis -> diisi ulang, bukan selesai)
 bool gameSelesai() {
     if (nyawa <= 0) {
         return true;
@@ -95,17 +85,17 @@ bool gameSelesai() {
     if (waktuSisa <= 0) {
         return true;
     }
-    if (hitungBalokSisa() == 0) {
-        return true;
-    }
     return false;
 }
 
-// P4 (while, break) + P12 (usleep): game loop dan timer
+// P4 (while, break) + jeda: game loop dan timer
 void jalankanGame() {
     int tombol;
 
-    nodelay(stdscr, TRUE);   // getch() tidak menunggu, agar loop terus berjalan
+    resetPermainan();
+    clear();                    // hapus sisa tulisan menu
+    refresh();
+    nodelay(stdscr, TRUE);      // getch() tidak menunggu
 
     clear();                 // bersihkan sisa layar menu (cukup sekali)
     refresh();
@@ -132,7 +122,9 @@ void jalankanGame() {
 
         gambarSemua();           // Orang A: gambar ulang layar (sudah refresh sendiri)
 
-        usleep(C_DELAY_US);
+        waktuSisa--;
+        gambarSemua();          // Orang A
+        napms(50);              // jeda 50 ms per putaran
     }
 
     nodelay(stdscr, FALSE);
