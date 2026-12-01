@@ -33,7 +33,7 @@ Beberapa balok bertanda menjatuhkan item. Tangkap item dengan paddle.
 
 | Balok | Item | Efek |
 |---|---|---|
-| `[ T ]` | +Waktu | Tambah 10 detik |
+| `[ T ]` | +Waktu | Tambah 5 detik |
 | `[ M ]` | Multi-Ball | Bola menjadi 3 |
 
 ### Kontrol
