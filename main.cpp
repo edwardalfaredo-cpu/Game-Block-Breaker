@@ -1,15 +1,11 @@
 #include "tampilan.h"
 #include "data.h"
-
-// Dibuat oleh Orang A: pintu masuk program (menu utama)
+#include "logika.h"
+#include "highscore.h"
 
 int main() {
     mulaiTampilan();
-
-    // ----- DATA CONTOH untuk tes tampilan High Score (HAPUS NANTI) -----
-    namaTop[0] = "Budi";  skorTop[0] = 250;
-    namaTop[1] = "Sari";  skorTop[1] = 180;
-    // --------------------------------------------------------------------
+    bacaHighScore();
 
     bool jalan = true;
     while (jalan) {
@@ -17,15 +13,18 @@ int main() {
 
         switch (pilih) {
             case MENU_MULAI:
-                // NANTI: ganti dengan fungsi game dari Orang C
-                // Sementara: tampilkan layar Game Over contoh
-                skor = 120;
-                tampilGameOver(true);
-                // TES SEMENTARA: ketik nama, lalu lihat di menu High Score
-                namaTop[2] = mintaNama();
-                skorTop[2] = skor;
+                jalankanGame();
+                if (nyawa <= 0 || waktuSisa <= 0) {
+                    tampilGameOver(nyawa > 0);     // true = waktu habis
+                    bacaHighScore();
+                    if (skor > skorTop[JUMLAH_TOP - 1]) {
+                        string nama = mintaNama();
+                        tambahHighScore(nama, skor);
+                    }
+                }
                 break;
             case MENU_SKOR:
+                bacaHighScore();
                 tampilHighScore();
                 break;
             case MENU_CARA:
